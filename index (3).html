@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detección de Enemigos con Vectores · Demo Interactiva</title>
+  <meta name="description" content="Aprende álgebra lineal jugando: detecta enemigos con vectores, distancias y combinaciones lineales en un campo de fuerza interactivo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- HERO / INTRO -->
+  <header class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-particles" id="heroParticles"></div>
+    <div class="hero-content">
+      <div class="badge">🎮 Matemáticas en Videojuegos</div>
+      <h1>Detección de Enemigos<br /><span class="gradient-text">con Vectores</span></h1>
+      <p class="hero-sub">Una explicación interactiva sobre cómo los juegos usan vectores, distancias y combinaciones lineales para decidir si un enemigo está en tu rango de ataque.</p>
+      <a href="#demo" class="btn-hero">Explorar Demo ↓</a>
+    </div>
+  </header>
+
+  <!-- SECTION 1: INTRO NARRATIVE -->
+  <section class="section section--dark" id="intro">
+    <div class="container">
+      <div class="section-label">01 · Introducción</div>
+      <h2>¿De qué trata el juego?</h2>
+      <div class="quote-block">
+        <p>"Imaginen un juego de acción simple: hay un jugador parado en algún punto del mapa, y alrededor de él aparecen enemigos en distintas posiciones. El jugador tiene un arma con un rango limitado — digamos, solo puede atacar lo que esté a <strong>10 unidades de distancia</strong>. Si el enemigo está más lejos, no puede hacerle nada todavía."</p>
+      </div>
+      <div class="quote-block">
+        <p>"La pregunta que el juego tiene que responder constantemente es: <strong>¿cuáles enemigos están dentro de ese rango y cuáles no?</strong> Eso suena simple, pero matemáticamente tiene una respuesta muy precisa — y ahí es donde entran los vectores."</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: WHAT IS A VECTOR -->
+  <section class="section section--light" id="vectors">
+    <div class="container">
+      <div class="section-label">02 · Concepto</div>
+      <h2>¿Qué es un vector en este contexto?</h2>
+      <div class="two-col">
+        <div class="col-text">
+          <p>En un videojuego, cada posición en el mapa es un <strong>punto</strong>. Cuando restamos dos puntos, obtenemos un <strong>vector</strong> — una flecha que va de un lugar a otro.</p>
+          <div class="formula-card">
+            <div class="formula-label">Vector hacia el enemigo</div>
+            <div class="formula">
+              <span class="vec">v</span> = Posición<sub>enemigo</sub> − Posición<sub>jugador</sub>
+            </div>
+          </div>
+          <p>Ese vector nos dice dos cosas a la vez:</p>
+          <ul class="feature-list">
+            <li><span class="icon">🧭</span> <strong>Dirección:</strong> hacia dónde está el enemigo</li>
+            <li><span class="icon">📏</span> <strong>Magnitud:</strong> a qué distancia está</li>
+          </ul>
+          <p>La <strong>magnitud</strong> (longitud del vector) es la distancia real entre el jugador y el enemigo.</p>
+          <div class="formula-card">
+            <div class="formula-label">Distancia (Teorema de Pitágoras)</div>
+            <div class="formula">
+              d = √(Δx² + Δy²)
+            </div>
+          </div>
+        </div>
+        <div class="col-visual">
+          <canvas id="vectorCanvas" width="380" height="340"></canvas>
+          <div class="canvas-legend">
+            <span class="legend-dot" style="background:#4ade80"></span> Jugador
+            <span class="legend-dot" style="background:#f87171"></span> Enemigo
+            <span class="legend-arrow">→</span> Vector de distancia
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: MAIN INTERACTIVE DEMO -->
+  <section class="section section--demo" id="demo">
+    <div class="container container--wide">
+      <div class="section-label">03 · Demo Interactiva</div>
+      <h2>Mueve al jugador y observa<br />qué enemigos están en rango</h2>
+      <p class="demo-instructions">
+        <kbd>Click</kbd> en el mapa para mover al jugador · Ajusta el <strong>rango de ataque</strong> con el slider
+      </p>
+
+      <div class="demo-layout">
+        <!-- GAME CANVAS -->
+        <div class="game-wrapper">
+          <canvas id="gameCanvas" width="600" height="500"></canvas>
+          <div class="game-overlay" id="gameOverlay">
+            <span>Haz click para colocar al jugador</span>
+          </div>
+        </div>
+
+        <!-- SIDE PANEL -->
+        <div class="side-panel">
+          <div class="panel-section">
+            <label class="panel-label">Rango de ataque</label>
+            <div class="slider-row">
+              <input type="range" id="rangeSlider" min="30" max="220" value="120" />
+              <span class="slider-val" id="rangeVal">120</span>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <label class="panel-label">Enemigos</label>
+            <div class="enemy-list" id="enemyList"></div>
+          </div>
+
+          <div class="panel-section">
+            <label class="panel-label">Estadísticas</label>
+            <div class="stats-grid">
+              <div class="stat-card stat--green">
+                <div class="stat-num" id="statInRange">0</div>
+                <div class="stat-desc">En rango</div>
+              </div>
+              <div class="stat-card stat--red">
+                <div class="stat-num" id="statOutRange">0</div>
+                <div class="stat-desc">Fuera de rango</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <label class="panel-label">Cálculo en vivo</label>
+            <div class="calc-box" id="calcBox">
+              <span class="calc-hint">Haz click en un enemigo para ver el cálculo</span>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <button class="btn-secondary" id="addEnemyBtn">+ Agregar enemigo</button>
+            <button class="btn-secondary btn--danger" id="resetBtn">↺ Reiniciar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: FORCE FIELD / LINEAR COMBINATION -->
+  <section class="section section--dark" id="linear">
+    <div class="container">
+      <div class="section-label">04 · Combinación Lineal</div>
+      <h2>Campos de fuerza y<br /><span class="gradient-text">Combinación Lineal</span></h2>
+      <div class="quote-block">
+        <p>"Los videojuegos no solo necesitan saber <em>si</em> un enemigo está en rango. También necesitan calcular fuerzas, velocidades y direcciones combinadas. Ahí entra la <strong>combinación lineal</strong>: tomar varios vectores, escalarlos, y sumarlos para obtener el resultado final."</p>
+      </div>
+      <div class="two-col two-col--reverse">
+        <div class="col-text">
+          <div class="formula-card formula-card--highlight">
+            <div class="formula-label">Combinación Lineal</div>
+            <div class="formula">
+              <span class="vec">F</span> = α·<span class="vec">v₁</span> + β·<span class="vec">v₂</span> + γ·<span class="vec">v₃</span>
+            </div>
+          </div>
+          <p>Por ejemplo, la velocidad final de un personaje puede ser la <em>suma</em> de:</p>
+          <ul class="feature-list">
+            <li><span class="icon">🏃</span> Su movimiento propio (escalado por velocidad base)</li>
+            <li><span class="icon">💨</span> Un viento que lo empuja (vector ambiente)</li>
+            <li><span class="icon">🔮</span> Un campo magnético que lo atrae (vector de campo)</li>
+          </ul>
+          <p>El resultado es un único vector que combina todos esos efectos.</p>
+        </div>
+        <div class="col-visual">
+          <canvas id="forceCanvas" width="380" height="340"></canvas>
+          <div class="force-controls">
+            <div class="force-slider-row">
+              <span class="force-label" style="color:#818cf8">α (movimiento)</span>
+              <input type="range" id="alphaSlider" min="-2" max="2" step="0.1" value="1" />
+              <span class="force-val" id="alphaVal">1.0</span>
+            </div>
+            <div class="force-slider-row">
+              <span class="force-label" style="color:#34d399">β (viento)</span>
+              <input type="range" id="betaSlider" min="-2" max="2" step="0.1" value="0.5" />
+              <span class="force-val" id="betaVal">0.5</span>
+            </div>
+            <div class="force-slider-row">
+              <span class="force-label" style="color:#fb923c">γ (campo)</span>
+              <input type="range" id="gammaSlider" min="-2" max="2" step="0.1" value="0.8" />
+              <span class="force-val" id="gammaVal">0.8</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: SUMMARY -->
+  <section class="section section--light" id="summary">
+    <div class="container">
+      <div class="section-label">05 · Resumen</div>
+      <h2>Lo que aprendimos</h2>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-icon">📍</div>
+          <h3>Vectores = Posición relativa</h3>
+          <p>Un vector entre dos puntos nos da tanto la dirección como la distancia entre ellos.</p>
+        </div>
+        <div class="summary-card">
+          <div class="summary-icon">📐</div>
+          <h3>Magnitud = Distancia real</h3>
+          <p>La longitud del vector, calculada con Pitágoras, es la distancia exacta entre jugador y enemigo.</p>
+        </div>
+        <div class="summary-card">
+          <div class="summary-icon">🎯</div>
+          <h3>Comparación con el rango</h3>
+          <p>Si la magnitud es menor al rango del arma, el enemigo está en peligro. Simple y preciso.</p>
+        </div>
+        <div class="summary-card">
+          <div class="summary-icon">⚡</div>
+          <h3>Combinación Lineal</h3>
+          <p>Múltiples vectores escalados y sumados crean efectos complejos: fuerzas, movimientos, campos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Demo educativa · Vectores y Álgebra Lineal en Videojuegos</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
